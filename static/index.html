@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GI App — Painel</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0f1117;
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #1a1d27;
+      padding: 20px 32px;
+      border-bottom: 1px solid #2d3148;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    header h1 { font-size: 1.4rem; font-weight: 700; color: #fff; }
+    header span { font-size: 0.85rem; color: #6b7280; }
+
+    .badge {
+      background: #22c55e22;
+      color: #22c55e;
+      border: 1px solid #22c55e44;
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    nav {
+      display: flex;
+      gap: 4px;
+      padding: 16px 32px 0;
+      border-bottom: 1px solid #2d3148;
+    }
+
+    nav button {
+      background: none;
+      border: none;
+      color: #6b7280;
+      padding: 10px 18px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      border-bottom: 2px solid transparent;
+      transition: all .15s;
+    }
+
+    nav button.active, nav button:hover {
+      color: #fff;
+      border-bottom-color: #6366f1;
+    }
+
+    .container { padding: 28px 32px; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .stat-card {
+      background: #1a1d27;
+      border: 1px solid #2d3148;
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .stat-card .label { font-size: 0.78rem; color: #6b7280; text-transform: uppercase; letter-spacing: .05em; }
+    .stat-card .value { font-size: 2rem; font-weight: 700; margin-top: 4px; color: #fff; }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .search-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .search-bar input {
+      flex: 1;
+      background: #1a1d27;
+      border: 1px solid #2d3148;
+      border-radius: 8px;
+      padding: 10px 14px;
+      color: #e2e8f0;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .search-bar input:focus { border-color: #6366f1; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #1a1d27;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #2d3148;
+    }
+
+    thead { background: #12141e; }
+
+    th {
+      padding: 12px 16px;
+      text-align: left;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: #6b7280;
+      border-bottom: 1px solid #2d3148;
+    }
+
+    td {
+      padding: 13px 16px;
+      font-size: 0.88rem;
+      border-bottom: 1px solid #1e2130;
+      vertical-align: middle;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #1e2235; }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .pill-blue  { background: #3b82f622; color: #60a5fa; border: 1px solid #3b82f644; }
+    .pill-green { background: #22c55e22; color: #4ade80; border: 1px solid #22c55e44; }
+    .pill-amber { background: #f59e0b22; color: #fbbf24; border: 1px solid #f59e0b44; }
+
+    .empty {
+      text-align: center;
+      padding: 48px;
+      color: #4b5563;
+      font-size: 0.9rem;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 48px;
+      color: #6366f1;
+      font-size: 0.9rem;
+    }
+
+    .refresh-btn {
+      background: #6366f1;
+      border: none;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: background .15s;
+    }
+
+    .refresh-btn:hover { background: #4f46e5; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>GI App <span>— Painel de Dados</span></h1>
+  </div>
+  <span class="badge">● Online</span>
+</header>
+
+<nav>
+  <button class="active" onclick="showTab('atletas')">Atletas</button>
+  <button onclick="showTab('campeonatos')">Campeonatos</button>
+  <button onclick="showTab('emails')">E-mails</button>
+</nav>
+
+<div class="container">
+
+  <div class="stats">
+    <div class="stat-card">
+      <div class="label">Total de Atletas</div>
+      <div class="value" id="total-atletas">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Campeonatos</div>
+      <div class="value" id="total-campeonatos">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Inscrições</div>
+      <div class="value" id="total-inscricoes">—</div>
+    </div>
+  </div>
+
+  <!-- ATLETAS -->
+  <div id="sec-atletas" class="section active">
+    <div class="search-bar">
+      <input type="text" id="filter-atletas" placeholder="Filtrar por nome, email ou academia..." oninput="renderAtletas()"/>
+      <button class="refresh-btn" onclick="loadAll()">Atualizar</button>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th><th>Nome</th><th>E-mail</th><th>Faixa</th><th>Academia</th><th>Nascimento</th>
+        </tr>
+      </thead>
+      <tbody id="tbody-atletas"><tr><td colspan="6" class="loading">Carregando...</td></tr></tbody>
+    </table>
+  </div>
+
+  <!-- CAMPEONATOS -->
+  <div id="sec-campeonatos" class="section">
+    <div class="search-bar">
+      <input type="text" id="filter-campeonatos" placeholder="Filtrar por nome ou local..." oninput="renderCampeonatos()"/>
+      <button class="refresh-btn" onclick="loadAll()">Atualizar</button>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th><th>Nome</th><th>Data</th><th>Local</th><th>Taxa</th><th>Descrição</th>
+        </tr>
+      </thead>
+      <tbody id="tbody-campeonatos"><tr><td colspan="6" class="loading">Carregando...</td></tr></tbody>
+    </table>
+  </div>
+
+  <!-- EMAILS -->
+  <div id="sec-emails" class="section">
+    <div class="search-bar">
+      <input type="text" id="filter-emails" placeholder="Filtrar e-mails..." oninput="renderEmails()"/>
+      <button class="refresh-btn" onclick="loadAll()">Atualizar</button>
+    </div>
+    <table>
+      <thead><tr><th>#</th><th>E-mail</th></tr></thead>
+      <tbody id="tbody-emails"><tr><td colspan="2" class="loading">Carregando...</td></tr></tbody>
+    </table>
+  </div>
+
+</div>
+
+<script>
+  const API = 'http://localhost:8000';
+  let data = { atletas: [], campeonatos: [], emails: [] };
+
+  async function loadAll() {
+    try {
+      const [atletas, campeonatos, emails] = await Promise.all([
+        fetch(`${API}/atletas`).then(r => r.json()),
+        fetch(`${API}/campeonatos`).then(r => r.json()),
+        fetch(`${API}/atletas/emails`).then(r => r.json()),
+      ]);
+      data = { atletas, campeonatos, emails };
+      document.getElementById('total-atletas').textContent = atletas.length;
+      document.getElementById('total-campeonatos').textContent = campeonatos.length;
+      document.getElementById('total-inscricoes').textContent = '—';
+      renderAtletas();
+      renderCampeonatos();
+      renderEmails();
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  function faixaPill(faixa) {
+    if (!faixa) return '<span class="pill pill-blue">—</span>';
+    const map = { branca: 'pill-blue', azul: 'pill-blue', roxa: 'pill-amber', marrom: 'pill-amber', preta: 'pill-green' };
+    const cls = map[faixa.toLowerCase()] || 'pill-blue';
+    return `<span class="pill ${cls}">${faixa}</span>`;
+  }
+
+  function renderAtletas() {
+    const q = document.getElementById('filter-atletas').value.toLowerCase();
+    const rows = data.atletas.filter(a =>
+      (a.nome||'').toLowerCase().includes(q) ||
+      (a.email||'').toLowerCase().includes(q) ||
+      (a.academia||'').toLowerCase().includes(q)
+    );
+    const tb = document.getElementById('tbody-atletas');
+    if (!rows.length) { tb.innerHTML = `<tr><td colspan="6" class="empty">Nenhum atleta encontrado.</td></tr>`; return; }
+    tb.innerHTML = rows.map(a => `
+      <tr>
+        <td>${a.id}</td>
+        <td><strong>${a.nome}</strong></td>
+        <td>${a.email}</td>
+        <td>${faixaPill(a.faixa)}</td>
+        <td>${a.academia || '—'}</td>
+        <td>${a.data_nascimento || '—'}</td>
+      </tr>`).join('');
+  }
+
+  function renderCampeonatos() {
+    const q = document.getElementById('filter-campeonatos').value.toLowerCase();
+    const rows = data.campeonatos.filter(c =>
+      (c.nome||'').toLowerCase().includes(q) ||
+      (c.local||'').toLowerCase().includes(q)
+    );
+    const tb = document.getElementById('tbody-campeonatos');
+    if (!rows.length) { tb.innerHTML = `<tr><td colspan="6" class="empty">Nenhum campeonato encontrado.</td></tr>`; return; }
+    tb.innerHTML = rows.map(c => `
+      <tr>
+        <td>${c.id}</td>
+        <td><strong>${c.nome}</strong></td>
+        <td>${c.data || '—'}</td>
+        <td>${c.local || '—'}</td>
+        <td><span class="pill pill-green">R$ ${(c.taxa||0).toFixed(2)}</span></td>
+        <td>${c.descricao || '—'}</td>
+      </tr>`).join('');
+  }
+
+  function renderEmails() {
+    const q = document.getElementById('filter-emails').value.toLowerCase();
+    const rows = data.emails.filter(e => e.toLowerCase().includes(q));
+    const tb = document.getElementById('tbody-emails');
+    if (!rows.length) { tb.innerHTML = `<tr><td colspan="2" class="empty">Nenhum e-mail encontrado.</td></tr>`; return; }
+    tb.innerHTML = rows.map((e, i) => `<tr><td>${i+1}</td><td>${e}</td></tr>`).join('');
+  }
+
+  function showTab(tab) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.getElementById(`sec-${tab}`).classList.add('active');
+    event.target.classList.add('active');
+  }
+
+  loadAll();
+</script>
+</body>
+</html>
